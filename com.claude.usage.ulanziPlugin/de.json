@@ -9,6 +9,18 @@
     {
       "Name": "Wochenlimit",
       "Tooltip": "Claude Code: wöchentliche Nutzung (alle Modelle)."
+    },
+    {
+      "Name": "Fable-Wochenlimit",
+      "Tooltip": "Claude Code: wöchentliche Fable-Nutzung."
+    },
+    {
+      "Name": "Claude Code wöchentlich",
+      "Tooltip": "Anteil deines Wochenlimits, den Claude Code verbraucht hat."
+    },
+    {
+      "Name": "Chat wöchentlich",
+      "Tooltip": "Anteil deines Wochenlimits, den Claude-Chats verbraucht haben."
     }
   ],
   "Localization": {
@@ -21,6 +33,17 @@
     "colorModeCustom": "Benutzerdefiniert…",
     "colorLabel": "Farbe",
     "colorHint": "Zeichnet einen dünnen farbigen Streifen am oberen Rand der Taste, damit du Instanzen auf einen Blick unterscheiden kannst.",
-    "tokenRefresh": "Das Token wird bei Ablauf automatisch erneuert. Klicke auf die Taste, um eine Aktualisierung zu erzwingen."
+    "tokenRefresh": "Das Token wird bei Ablauf automatisch erneuert. Klicke auf die Taste, um eine Aktualisierung zu erzwingen.",
+    "metricLabel": "Limit",
+    "metricDefault": "Standard der Taste",
+    "metric5h": "5 Stunden",
+    "metric7d": "Wöchentlich · alle Modelle",
+    "metricFable": "Wöchentlich · Fable",
+    "metricSonnet": "Wöchentlich · Sonnet",
+    "metricOpus": "Wöchentlich · Opus",
+    "metricHint": "Limits, die dein Tarif nicht hat, zeigen „n/a“.",
+    "metricCode": "Wöchentlich · Anteil Claude Code",
+    "metricChat": "Wöchentlich · Anteil Chats",
+    "metricCowork": "Wöchentlich · Anteil Cowork"
   }
 }

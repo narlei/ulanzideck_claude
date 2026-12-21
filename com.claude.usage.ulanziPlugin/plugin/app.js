@@ -1,5 +1,5 @@
 import UlanziApi from './plugin-common-node/index.js';
-import { fetchUsage, formatReset, ErrorKind } from './usage-fetcher.js';
+import { getUsage, findLimit, formatReset, ErrorKind, METRICS } from './usage-fetcher.js';
 import {
   renderUsage,
   renderStopped,
@@ -8,11 +8,15 @@ import {
   renderKeychainBlocked,
   renderLoading,
   renderError,
+  renderNotAvailable,
 } from './renderer.js';
 
 const PLUGIN_UUID = 'com.narlei.claudeusage.plugin';
 const ACTION_5H = 'com.narlei.claudeusage.plugin.fivehour';
 const ACTION_7D = 'com.narlei.claudeusage.plugin.weekly';
+const ACTION_FABLE = 'com.narlei.claudeusage.plugin.fable';
+const ACTION_CODE = 'com.narlei.claudeusage.plugin.code';
+const ACTION_CHAT = 'com.narlei.claudeusage.plugin.chat';
 const POLL_INTERVAL_MS = 5 * 60 * 1000;
 const STALE_THRESHOLD_SEC = 90;
 
@@ -27,13 +31,27 @@ function actionFromContext(context) {
   return ($UD.decodeContext(context) || {}).uuid || '';
 }
 
+// Settings keys this plugin owns. The deck sometimes re-sends an empty {} on
+// add/param events; only settings carrying at least one of these are adopted.
+const SETTING_KEYS = ['configDir', 'color', 'metric'];
+function hasOurKeys(settings) {
+  return !!settings && SETTING_KEYS.some((k) => k in settings);
+}
+
+// The button's action picks a default limit; the Property Inspector's "Limit"
+// dropdown can override it with any entry of METRICS.
 function metricFromContext(context, settings) {
-  if (settings?.metric === '5h' || settings?.metric === '7d') return settings.metric;
-  return actionFromContext(context) === ACTION_7D ? '7d' : '5h';
+  if (settings?.metric && METRICS[settings.metric]) return settings.metric;
+  const action = actionFromContext(context);
+  if (action === ACTION_7D) return '7d';
+  if (action === ACTION_FABLE) return 'fable';
+  if (action === ACTION_CODE) return 'code';
+  if (action === ACTION_CHAT) return 'chat';
+  return '5h';
 }
 
 function labelFor(inst) {
-  return inst.metric === '7d' ? 'Weekly' : '5h';
+  return METRICS[inst.metric]?.label || inst.metric;
 }
 
 function colorFor(inst) {
@@ -49,8 +67,34 @@ function applyResult(inst, result) {
   renderForInstance(inst);
 }
 
+// Draw one limit from a data payload: usage bar, "stopped" at 100%, or
+// "n/a" when the account has no such limit (e.g. Fable on a plan without it).
+function renderLimit(inst, data, { stale } = {}) {
+  const label = labelFor(inst);
+  const color = colorFor(inst);
+  const limit = findLimit(data, inst.metric);
+  if (!limit || limit.util === null || limit.util === undefined) {
+    return renderNotAvailable({ label, color });
+  }
+  const reset = formatReset(limit.reset);
+  if (limit.status === 'rejected' || limit.util >= 1) {
+    return renderStopped({ label, reset, color });
+  }
+  if (limit.breakdown) {
+    return renderUsage({
+      label,
+      util: limit.util,
+      colorUtil: limit.total,
+      caption: `Total ${Math.round(limit.total * 100)}%`,
+      stale,
+      color,
+    });
+  }
+  return renderUsage({ label, util: limit.util, reset, stale, color });
+}
+
 function renderForInstance(inst) {
-  const { context, metric, lastResult } = inst;
+  const { context, lastResult } = inst;
   const label = labelFor(inst);
   const color = colorFor(inst);
 
@@ -60,15 +104,7 @@ function renderForInstance(inst) {
   }
 
   if (lastResult.ok) {
-    const data = lastResult.data;
-    const util = metric === '7d' ? data.util7d : data.util5h;
-    const reset = metric === '7d' ? data.reset7d : data.reset5h;
-    const status = metric === '7d' ? data.status7d : data.status5h;
-    if (status === 'rejected' || util === null || util === undefined) {
-      pushIcon(context, renderStopped({ label, reset: formatReset(reset), color }));
-      return;
-    }
-    pushIcon(context, renderUsage({ label, util, reset: formatReset(reset), color }));
+    pushIcon(context, renderLimit(inst, lastResult.data));
     return;
   }
 
@@ -76,32 +112,25 @@ function renderForInstance(inst) {
     pushIcon(context, renderNoToken({ label, color }));
     return;
   }
+  if (lastResult.kind === ErrorKind.KEYCHAIN) {
+    pushIcon(context, renderKeychainBlocked({ label, color }));
+    return;
+  }
   if (lastResult.kind === ErrorKind.AUTH) {
     pushIcon(context, renderReauth({ label, color }));
     return;
   }
-  if (lastResult.kind === ErrorKind.RATE_LIMITED) {
-    // 429 response still includes per-metric headers: only show "stopped" for the rejected
-    // metric, the other continues to display actual utilization if not rejected.
-    const data = lastResult.data;
-    const util = data ? (metric === '7d' ? data.util7d : data.util5h) : null;
-    const reset = data ? (metric === '7d' ? data.reset7d : data.reset5h) : null;
-    const status = data ? (metric === '7d' ? data.status7d : data.status5h) : null;
-    if (status === 'rejected' || util === null || util === undefined) {
-      pushIcon(context, renderStopped({ label, reset: formatReset(reset), color }));
-    } else {
-      pushIcon(context, renderUsage({ label, util, reset: formatReset(reset), color }));
-    }
+  if (lastResult.kind === ErrorKind.RATE_LIMITED && lastResult.data) {
+    // A 429 still carries per-window headers: only the rejected limit shows
+    // "stopped", the others keep showing their real utilization.
+    pushIcon(context, renderLimit(inst, lastResult.data));
     return;
   }
 
   const lastGood = inst.lastGood;
   if (lastGood) {
-    const data = lastGood.data;
-    const util = metric === '7d' ? data.util7d : data.util5h;
-    const reset = metric === '7d' ? data.reset7d : data.reset5h;
-    const stale = Math.floor(Date.now() / 1000) - data.fetchedAt;
-    pushIcon(context, renderUsage({ label, util, reset: formatReset(reset), stale, color }));
+    const stale = Math.floor(Date.now() / 1000) - lastGood.data.fetchedAt;
+    pushIcon(context, renderLimit(inst, lastGood.data, { stale }));
     return;
   }
 
@@ -112,7 +141,7 @@ async function refresh(inst, { force = false } = {}) {
   if (inst.inflight) return;
   inst.inflight = true;
   try {
-    const result = await fetchUsage({ force, configDir: inst.settings?.configDir });
+    const result = await getUsage({ force, configDir: inst.settings?.configDir });
     if (result.ok) inst.lastGood = result;
     applyResult(inst, result);
   } catch (e) {
@@ -159,13 +188,13 @@ function ensureInstance(context, settings) {
     const prevMetric = inst.metric;
     const prevConfigDir = inst.settings?.configDir || '';
     const prevColor = inst.settings?.color || '';
-    inst.metric = metric;
     // The deck re-issues add/param events (e.g. on click) sometimes with an
     // empty param. Only adopt incoming settings when they actually carry our
     // keys, otherwise keep what we already have — else a stray {} wipes config.
-    if (settings && (('configDir' in settings) || ('color' in settings))) {
+    if (hasOurKeys(settings)) {
       inst.settings = settings;
     }
+    inst.metric = metricFromContext(context, inst.settings);
     const nextConfigDir = inst.settings?.configDir || '';
     const nextColor = inst.settings?.color || '';
     if (prevConfigDir !== nextConfigDir) {
@@ -175,7 +204,7 @@ function ensureInstance(context, settings) {
       inst.lastResult = null;
       renderForInstance(inst);
       refresh(inst, { force: true });
-    } else if (prevMetric !== metric || prevColor !== nextColor) {
+    } else if (prevMetric !== inst.metric || prevColor !== nextColor) {
       renderForInstance(inst);
     }
   }

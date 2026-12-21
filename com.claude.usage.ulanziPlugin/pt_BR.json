@@ -9,6 +9,18 @@
     {
       "Name": "Limite semanal",
       "Tooltip": "Uso semanal do Claude Code (todos os modelos)."
+    },
+    {
+      "Name": "Limite semanal Fable",
+      "Tooltip": "Uso do limite semanal de Fable do Claude Code."
+    },
+    {
+      "Name": "Claude Code semanal",
+      "Tooltip": "Parte do seu limite semanal usada pelo Claude Code."
+    },
+    {
+      "Name": "Chat semanal",
+      "Tooltip": "Parte do seu limite semanal usada pelos chats do Claude."
     }
   ],
   "Localization": {
@@ -21,6 +33,17 @@
     "colorModeCustom": "Personalizada…",
     "colorLabel": "Cor",
     "colorHint": "Desenha uma faixa colorida fina no topo do botão para você distinguir as instâncias rapidamente.",
-    "tokenRefresh": "O token é renovado automaticamente quando expira. Clique no botão para forçar uma atualização."
+    "tokenRefresh": "O token é renovado automaticamente quando expira. Clique no botão para forçar uma atualização.",
+    "metricLabel": "Limite",
+    "metricDefault": "Padrão do botão",
+    "metric5h": "5 horas",
+    "metric7d": "Semanal · todos os modelos",
+    "metricFable": "Semanal · Fable",
+    "metricSonnet": "Semanal · Sonnet",
+    "metricOpus": "Semanal · Opus",
+    "metricHint": "Limites que seu plano não tem mostram “n/a”.",
+    "metricCode": "Semanal · parte do Claude Code",
+    "metricChat": "Semanal · parte dos chats",
+    "metricCowork": "Semanal · parte do Cowork"
   }
 }

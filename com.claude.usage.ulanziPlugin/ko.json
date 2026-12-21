@@ -9,6 +9,18 @@
     {
       "Name": "주간 한도",
       "Tooltip": "Claude Code 주간 사용량(모든 모델)."
+    },
+    {
+      "Name": "Fable 주간 한도",
+      "Tooltip": "Claude Code Fable 주간 한도 사용량."
+    },
+    {
+      "Name": "Claude Code 주간",
+      "Tooltip": "주간 한도 중 Claude Code가 사용한 비율."
+    },
+    {
+      "Name": "채팅 주간",
+      "Tooltip": "주간 한도 중 Claude 채팅이 사용한 비율."
     }
   ],
   "Localization": {
@@ -21,6 +33,17 @@
     "colorModeCustom": "사용자 지정…",
     "colorLabel": "색상",
     "colorHint": "버튼 상단에 얇은 색상 줄무늬를 표시하여 인스턴스를 한눈에 구분할 수 있습니다.",
-    "tokenRefresh": "토큰이 만료되면 자동으로 갱신됩니다. 버튼을 클릭하면 강제로 새로 고칩니다."
+    "tokenRefresh": "토큰이 만료되면 자동으로 갱신됩니다. 버튼을 클릭하면 강제로 새로 고칩니다.",
+    "metricLabel": "한도",
+    "metricDefault": "버튼 기본값",
+    "metric5h": "5시간",
+    "metric7d": "주간 · 모든 모델",
+    "metricFable": "주간 · Fable",
+    "metricSonnet": "주간 · Sonnet",
+    "metricOpus": "주간 · Opus",
+    "metricHint": "요금제에 없는 한도는 \"n/a\"로 표시됩니다.",
+    "metricCode": "주간 · Claude Code 비율",
+    "metricChat": "주간 · 채팅 비율",
+    "metricCowork": "주간 · Cowork 비율"
   }
 }
