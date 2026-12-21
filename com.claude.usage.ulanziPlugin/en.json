@@ -9,6 +9,18 @@
     {
       "Name": "Weekly Limit",
       "Tooltip": "Claude Code weekly (all models) usage."
+    },
+    {
+      "Name": "Fable Weekly Limit",
+      "Tooltip": "Claude Code weekly Fable limit usage."
+    },
+    {
+      "Name": "Claude Code Weekly",
+      "Tooltip": "Share of your weekly limit used by Claude Code."
+    },
+    {
+      "Name": "Chat Weekly",
+      "Tooltip": "Share of your weekly limit used by Claude chats."
     }
   ],
   "Localization": {
@@ -21,6 +33,17 @@
     "colorModeCustom": "Custom…",
     "colorLabel": "Color",
     "colorHint": "Draws a thin colored stripe across the top of the button so you can tell instances apart at a glance.",
-    "tokenRefresh": "The token refreshes automatically when it expires. Click the button to force a refresh."
+    "tokenRefresh": "The token refreshes automatically when it expires. Click the button to force a refresh.",
+    "metricLabel": "Limit",
+    "metricDefault": "Button default",
+    "metric5h": "5-hour",
+    "metric7d": "Weekly · all models",
+    "metricFable": "Weekly · Fable",
+    "metricSonnet": "Weekly · Sonnet",
+    "metricOpus": "Weekly · Opus",
+    "metricHint": "Limits your plan doesn’t have show “n/a”.",
+    "metricCode": "Weekly · Claude Code share",
+    "metricChat": "Weekly · Chats share",
+    "metricCowork": "Weekly · Cowork share"
   }
 }

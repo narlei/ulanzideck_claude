@@ -1,9 +1,9 @@
 {
   "UUID": "com.narlei.claudeusage.plugin",
   "Name": "Claude Code Usage",
-  "Description": "Monitor one or more Claude Code accounts in real time. Shows the 5-hour rolling limit and the weekly limit (all models) directly on your Ulanzi Deck button, with color-coded thresholds and reset countdown. Each button can target a different Claude Code config dir (CLAUDE_CONFIG_DIR) and carry a custom accent color stripe. Credentials are read from your existing Claude Code login (macOS Keychain on Mac, ~/.claude/.credentials.json on Windows) — no API key required.",
+  "Description": "Monitor one or more Claude Code accounts in real time. Shows the 5-hour rolling limit, the weekly limit (all models) and per-model weekly limits such as Fable, and how much of the week Claude Code and chats each used directly on your Ulanzi Deck button, with color-coded thresholds and reset countdown. Each button can target a different Claude Code config dir (CLAUDE_CONFIG_DIR) and carry a custom accent color stripe. Credentials are read from your existing Claude Code login (macOS Keychain on Mac, ~/.claude/.credentials.json on Windows) — no API key required.",
   "Author": "Narlei Moreira",
-  "Version": "1.4.0",
+  "Version": "1.6.0",
   "Icon": "resources/icon.png",
   "Category": "Claude Code",
   "CategoryIcon": "resources/icon.png",
@@ -37,6 +37,54 @@
       "States": [
         {
           "Image": "resources/action-7d.png"
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Fable Weekly Limit",
+      "Tooltip": "Claude Code weekly Fable limit usage.",
+      "Icon": "resources/action-fable.png",
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "UUID": "com.narlei.claudeusage.plugin.fable",
+      "States": [
+        {
+          "Image": "resources/action-fable.png"
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Claude Code Weekly",
+      "Tooltip": "Share of your weekly limit used by Claude Code.",
+      "Icon": "resources/action-code.png",
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "UUID": "com.narlei.claudeusage.plugin.code",
+      "States": [
+        {
+          "Image": "resources/action-code.png"
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Chat Weekly",
+      "Tooltip": "Share of your weekly limit used by Claude chats.",
+      "Icon": "resources/action-chat.png",
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "UUID": "com.narlei.claudeusage.plugin.chat",
+      "States": [
+        {
+          "Image": "resources/action-chat.png"
         }
       ],
       "SupportedInMultiActions": false,

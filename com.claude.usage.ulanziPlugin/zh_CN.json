@@ -9,6 +9,18 @@
     {
       "Name": "每周限额",
       "Tooltip": "Claude Code 每周（所有模型）用量。"
+    },
+    {
+      "Name": "Fable 每周限额",
+      "Tooltip": "Claude Code Fable 每周限额使用情况。"
+    },
+    {
+      "Name": "Claude Code 每周",
+      "Tooltip": "Claude Code 占用的每周限额比例。"
+    },
+    {
+      "Name": "聊天 每周",
+      "Tooltip": "Claude 聊天占用的每周限额比例。"
     }
   ],
   "Localization": {
@@ -21,6 +33,17 @@
     "colorModeCustom": "自定义…",
     "colorLabel": "颜色",
     "colorHint": "在按钮顶部绘制一条细色条，方便一眼区分不同实例。",
-    "tokenRefresh": "令牌过期时会自动刷新。点击按钮可强制刷新。"
+    "tokenRefresh": "令牌过期时会自动刷新。点击按钮可强制刷新。",
+    "metricLabel": "限额",
+    "metricDefault": "按钮默认",
+    "metric5h": "5 小时",
+    "metric7d": "每周 · 所有模型",
+    "metricFable": "每周 · Fable",
+    "metricSonnet": "每周 · Sonnet",
+    "metricOpus": "每周 · Opus",
+    "metricHint": "套餐中没有的限额会显示“n/a”。",
+    "metricCode": "每周 · Claude Code 占比",
+    "metricChat": "每周 · 聊天占比",
+    "metricCowork": "每周 · Cowork 占比"
   }
 }

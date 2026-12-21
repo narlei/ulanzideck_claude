@@ -1,6 +1,6 @@
 let settings = {};
 let loaded = false;
-// The last { configDir, color } this PI itself sent via setSettings. The deck
+// The last { configDir, color, metric } this PI itself sent via setSettings. The deck
 // echoes every setSettings call back through didReceiveSettings, so we use
 // this to recognize our own echo and skip re-populating the form from it —
 // otherwise an echo arriving while the user is still interacting resets the
@@ -8,6 +8,9 @@ let loaded = false;
 let lastSent = null;
 
 const form = document.getElementById('property-inspector');
+const metricEl = document.getElementById('metric');
+const OUR_KEYS = ['configDir', 'color', 'metric'];
+const hasOurKeys = (p) => !!p && OUR_KEYS.some((k) => k in p);
 const instanceEl = document.getElementById('instance');
 const configDirRow = document.getElementById('configDirRow');
 const configDirEl = document.getElementById('configDir');
@@ -22,7 +25,7 @@ function readInitialSettings() {
   if (!raw) return null;
   try {
     const p = JSON.parse(raw);
-    return p && (('configDir' in p) || ('color' in p)) ? p : null;
+    return hasOurKeys(p) ? p : null;
   } catch (e) {
     return null;
   }
@@ -39,7 +42,9 @@ function toggleColorRow() {
 function populate() {
   const dir = (settings.configDir || '').trim();
   const color = (settings.color || '').trim();
+  const metric = settings.metric || '';
   const active = document.activeElement;
+  if (active !== metricEl) metricEl.value = metric;
   // Never overwrite a field the user is actively editing — a remote update
   // (e.g. a delayed/out-of-order settings echo) landing mid-edit would
   // otherwise wipe out a change the user hasn't saved yet.
@@ -63,8 +68,10 @@ function save() {
     configDir: isCustom ? configDirEl.value.trim() : '',
     // A blank color means no accent stripe is drawn.
     color: hasColor ? colorEl.value : '',
+    // A blank metric means "whatever the button's action shows by default".
+    metric: metricEl.value,
   };
-  lastSent = { configDir: settings.configDir, color: settings.color };
+  lastSent = { configDir: settings.configDir, color: settings.color, metric: settings.metric };
   $UD.setSettings(settings);
 }
 
@@ -91,10 +98,11 @@ $UD.onConnected(() => {
 // edits). Only adopt params that carry our keys — the deck sometimes sends {}.
 $UD.onDidReceiveSettings((msg) => {
   const p = msg && (msg.param || msg.settings);
-  if (p && (('configDir' in p) || ('color' in p))) {
+  if (hasOurKeys(p)) {
     const isSelfEcho = loaded && lastSent
       && (p.configDir || '') === lastSent.configDir
-      && (p.color || '') === lastSent.color;
+      && (p.color || '') === lastSent.color
+      && (p.metric || '') === lastSent.metric;
     settings = p;
     loaded = true;
     // Skip re-populating on our own echo — the form already reflects this
@@ -107,6 +115,7 @@ $UD.onDidReceiveSettings((msg) => {
   }
 });
 
+metricEl.addEventListener('change', save);
 instanceEl.addEventListener('change', () => {
   toggleConfigDirRow();
   save();

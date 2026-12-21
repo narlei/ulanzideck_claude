@@ -9,6 +9,18 @@
     {
       "Name": "週間制限",
       "Tooltip": "Claude Code の週間使用量（全モデル）。"
+    },
+    {
+      "Name": "Fable 週間制限",
+      "Tooltip": "Claude Code の Fable 週間制限の使用状況。"
+    },
+    {
+      "Name": "Claude Code 週間",
+      "Tooltip": "週間制限のうち Claude Code が使用した割合。"
+    },
+    {
+      "Name": "チャット 週間",
+      "Tooltip": "週間制限のうち Claude のチャットが使用した割合。"
     }
   ],
   "Localization": {
@@ -21,6 +33,17 @@
     "colorModeCustom": "カスタム…",
     "colorLabel": "色",
     "colorHint": "ボタン上部に細い色のストライプを表示し、インスタンスを一目で見分けられるようにします。",
-    "tokenRefresh": "トークンは期限切れ時に自動的に更新されます。ボタンをクリックすると強制的に更新できます。"
+    "tokenRefresh": "トークンは期限切れ時に自動的に更新されます。ボタンをクリックすると強制的に更新できます。",
+    "metricLabel": "制限",
+    "metricDefault": "ボタンの既定",
+    "metric5h": "5時間",
+    "metric7d": "週間 · 全モデル",
+    "metricFable": "週間 · Fable",
+    "metricSonnet": "週間 · Sonnet",
+    "metricOpus": "週間 · Opus",
+    "metricHint": "プランにない制限は「n/a」と表示されます。",
+    "metricCode": "週間 · Claude Code の割合",
+    "metricChat": "週間 · チャットの割合",
+    "metricCowork": "週間 · Cowork の割合"
   }
 }

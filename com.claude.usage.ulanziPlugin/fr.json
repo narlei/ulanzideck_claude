@@ -9,6 +9,18 @@
     {
       "Name": "Limite hebdomadaire",
       "Tooltip": "Utilisation hebdomadaire de Claude Code (tous modèles)."
+    },
+    {
+      "Name": "Limite hebdo Fable",
+      "Tooltip": "Utilisation de la limite hebdomadaire Fable de Claude Code."
+    },
+    {
+      "Name": "Claude Code hebdo",
+      "Tooltip": "Part de votre limite hebdomadaire utilisée par Claude Code."
+    },
+    {
+      "Name": "Chat hebdo",
+      "Tooltip": "Part de votre limite hebdomadaire utilisée par les chats Claude."
     }
   ],
   "Localization": {
@@ -21,6 +33,17 @@
     "colorModeCustom": "Personnalisée…",
     "colorLabel": "Couleur",
     "colorHint": "Affiche une fine bande colorée en haut du bouton pour distinguer les instances en un coup d'œil.",
-    "tokenRefresh": "Le jeton est renouvelé automatiquement à son expiration. Cliquez sur le bouton pour forcer une actualisation."
+    "tokenRefresh": "Le jeton est renouvelé automatiquement à son expiration. Cliquez sur le bouton pour forcer une actualisation.",
+    "metricLabel": "Limite",
+    "metricDefault": "Par défaut du bouton",
+    "metric5h": "5 heures",
+    "metric7d": "Hebdo · tous les modèles",
+    "metricFable": "Hebdo · Fable",
+    "metricSonnet": "Hebdo · Sonnet",
+    "metricOpus": "Hebdo · Opus",
+    "metricHint": "Les limites absentes de votre forfait affichent « n/a ».",
+    "metricCode": "Hebdo · part Claude Code",
+    "metricChat": "Hebdo · part chats",
+    "metricCowork": "Hebdo · part Cowork"
   }
 }
