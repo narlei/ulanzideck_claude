@@ -150,9 +150,14 @@ function epoch(v) {
   return Number.isFinite(n) ? n : null;
 }
 
-// Trigger a CLI-side token refresh by invoking `claude -p` with a tiny budget cap.
-// The cap causes the CLI to abort BEFORE actually consuming tokens, but the OAuth
-// refresh has already run by then — so the stored credentials are updated for free.
+// Trigger a CLI-side token refresh by invoking `claude -p`, which renews an expired
+// OAuth token before it sends its message. The message itself is NOT free:
+// --max-budget-usd only stops a run once the spend has reached the cap, so the first
+// request always goes out. (`claude auth status` is free but doesn't renew.)
+// Keep that one request as small as possible: cheapest model, no tools, no
+// customizations (hooks, MCP servers, CLAUDE.md) and a one-word system prompt.
+const REFRESH_BASE_ARGS = ['-p', 'hi', '--model', 'haiku', '--max-budget-usd', '0.01'];
+const REFRESH_SLIM_ARGS = [...REFRESH_BASE_ARGS, '--safe-mode', '--tools', '', '--system-prompt', 'Reply-OK'];
 const REFRESH_COOLDOWN_MS = 5 * 60 * 1000;
 // Track the last refresh attempt per resolved config dir, so a refresh for one
 // instance doesn't reset another instance's cooldown.
@@ -202,7 +207,9 @@ function claudeCandidates() {
   return list;
 }
 
-function spawnClaude(bin, configDir) {
+// Resolves to 'done', 'missing' (couldn't start) or 'bad-option' (CLI too old for
+// one of the flags; it exits before renewing anything).
+function spawnClaude(bin, configDir, args) {
   return new Promise((resolve) => {
     // Claude Code keys its credentials entry off whether CLAUDE_CONFIG_DIR is *set*,
     // not off its value: setting it (even to the default ~/.claude) makes the macOS
@@ -220,20 +227,21 @@ function spawnClaude(bin, configDir) {
     // are hard-coded constants, so there is no injection surface, but the
     // install path can contain spaces, hence the explicit quoting.
     const useShell = IS_WINDOWS && !/\.exe$/i.test(bin);
-    const args = ['-p', 'hi', '--max-budget-usd', '0.01'];
     const command = useShell
-      ? `${bin.includes(' ') ? `"${bin}"` : bin} ${args.join(' ')}`
+      ? `${bin.includes(' ') ? `"${bin}"` : bin} ${args.map((a) => a || '""').join(' ')}`
       : bin;
 
     const p = spawn(command, useShell ? [] : args, {
-      stdio: ['ignore', 'ignore', 'ignore'],
+      stdio: ['ignore', 'ignore', 'pipe'],
       timeout: 20_000,
       windowsHide: true,
       shell: useShell,
       env,
     });
-    p.on('close', () => resolve(true));
-    p.on('error', () => resolve(false));
+    let stderr = '';
+    p.stderr?.on('data', (d) => { if (stderr.length < 4096) stderr += d; });
+    p.on('close', (code) => resolve(code && /unknown option/i.test(stderr) ? 'bad-option' : 'done'));
+    p.on('error', () => resolve('missing'));
   });
 }
 
@@ -245,8 +253,9 @@ async function attemptCliRefresh(configDir, force = false) {
   }
   _lastRefreshAttempt.set(key, now);
   for (const bin of claudeCandidates()) {
-    const ok = await spawnClaude(bin, configDir);
-    if (ok) return true;
+    let outcome = await spawnClaude(bin, configDir, REFRESH_SLIM_ARGS);
+    if (outcome === 'bad-option') outcome = await spawnClaude(bin, configDir, REFRESH_BASE_ARGS);
+    if (outcome !== 'missing') return true;
   }
   return false;
 }
