@@ -580,6 +580,27 @@ export async function fetchUsage({ signal, _retried, force, configDir } = {}) {
   return result;
 }
 
+// TokenDrawer (Windows) shows the same limits. When it is on this computer, give it
+// the percentages, so it needs no login and no request of its own.
+export function shareLimits(data, dir = path.join(process.env.LOCALAPPDATA || '', 'TokenDrawer')) {
+  if (!IS_WINDOWS && arguments.length < 2) return;
+  if (!data?.limits?.five_hour && !data?.limits?.seven_day) return;
+  const limits = {};
+  for (const [id, l] of Object.entries(data.limits)) {
+    limits[id] = { percent: l.util * 100, reset: l.reset ?? null, name: l.name || null };
+  }
+  const file = path.join(dir, 'limits.json');
+  const temp = `${file}.${process.pid}.tmp`;
+  try {
+    if (!fs.existsSync(dir)) return;
+    fs.writeFileSync(temp, JSON.stringify({ version: 1, checked: data.fetchedAt, limits }));
+    fs.renameSync(temp, file);
+  } catch (e) {
+    console.log('[claude-usage]', 'limits not shared:', e?.message);
+    try { fs.unlinkSync(temp); } catch { /* never written */ }
+  }
+}
+
 // One in-flight request and one cached result per account (resolved config
 // dir), shared by every button that targets it.
 const _shared = new Map();
@@ -599,6 +620,7 @@ export function getUsage({ configDir, force = false } = {}) {
     .then((result) => {
       entry.result = result;
       entry.at = Date.now();
+      if (key === DEFAULT_CONFIG_DIR) shareLimits(result.data);
       return result;
     })
     .finally(() => { entry.promise = null; });
