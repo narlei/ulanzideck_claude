@@ -73,7 +73,10 @@ function renderLimit(inst, data, { stale } = {}) {
   const label = labelFor(inst);
   const color = colorFor(inst);
   const limit = findLimit(data, inst.metric);
+  if (limit?.readAt) stale = Math.floor(Date.now() / 1000) - limit.readAt;
   if (!limit || limit.util === null || limit.util === undefined) {
+    // The fallback can't see this limit, so we don't know whether the plan has it.
+    if (data?.source === 'headers') return renderError({ label, msg: 'no data', color });
     return renderNotAvailable({ label, color });
   }
   const reset = formatReset(limit.reset);

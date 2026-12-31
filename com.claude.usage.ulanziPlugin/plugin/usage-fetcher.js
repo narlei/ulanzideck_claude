@@ -403,8 +403,37 @@ export function parseUsageJson(json) {
       };
     }
   }
+  // Right after a weekly reset the split has no rows yet, and a product you
+  // haven't used this week has no row at all. Both mean 0%, not "n/a".
+  if (weekly && (weekly.util === 0 || (Array.isArray(rows) && rows.length))) {
+    for (const key of ['claude_code', 'chat', 'cowork']) {
+      limits[`seven_day_by_${key}`] ??= {
+        util: 0,
+        reset: weekly.reset,
+        status: weekly.status,
+        share: 0,
+        total: weekly.util,
+        name: null,
+        breakdown: true,
+      };
+    }
+  }
   return limits;
 }
+
+// The header fallback only knows the 5-hour and weekly limits. Fill in the others
+// from the last full reading, as long as their window hasn't reset since.
+export function carryOverLimits(data, previous, now = Math.floor(Date.now() / 1000)) {
+  if (!data?.limits || !previous?.limits) return data;
+  for (const [id, entry] of Object.entries(previous.limits)) {
+    if (data.limits[id] || !entry.reset || entry.reset <= now) continue;
+    data.limits[id] = { ...entry, readAt: previous.fetchedAt };
+  }
+  return data;
+}
+
+// Last full reading from the usage endpoint, per resolved config dir.
+const _lastFull = new Map();
 
 // The unified headers are named per window: "5h", "7d", and possibly
 // model-specific variants. Map them onto the usage endpoint's ids.
@@ -535,8 +564,13 @@ export async function fetchUsage({ signal, _retried, force, configDir } = {}) {
   let result = await fetchFromUsageEndpoint(token, signal);
   // Anything other than success/auth/network (404, 429, 5xx, empty payload):
   // fall back to the header method, which still yields 5h + weekly.
-  if (!result.ok && result.kind === ErrorKind.UNKNOWN) {
+  const key = resolveConfigDir(configDir);
+  if (result.ok) {
+    _lastFull.set(key, result.data);
+  } else if (result.kind === ErrorKind.UNKNOWN) {
+    console.log('[claude-usage]', 'usage endpoint unavailable, using fallback:', result.message);
     result = await fetchFromMessageHeaders(token, signal);
+    carryOverLimits(result.data, _lastFull.get(key));
   }
 
   if (!result.ok && result.kind === ErrorKind.AUTH && !_retried) {
