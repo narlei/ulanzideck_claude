@@ -15,7 +15,7 @@ Display your Claude Code subscription usage directly on your Ulanzi Deck — for
 - **5-Hour Rolling Limit** - Shows your current usage in the 5-hour window
 - **Weekly Limit** - Shows your total usage across all Claude models for the week
 - **Fable Weekly Limit** - Shows your weekly Fable usage (the "Weekly · Fable" bar in Claude Code's `/usage`), when your plan has a separate Fable limit
-- **Claude Code Weekly / Chat Weekly** - How much of your weekly limit Claude Code and Claude chats have each used, with the weekly total underneath
+- **Claude Code Weekly / Chat Weekly / Cowork Weekly** - How much of your weekly limit Claude Code, Claude chats and Claude Cowork have each used, with the weekly total underneath
 - **Any limit on any button** - A *Limit* setting lets a button show 5-hour, weekly (all models), a per-model weekly limit (Fable, Sonnet, Opus) or a product's share of the week (Claude Code, Chats, Cowork). Limits your plan doesn't have show `n/a`
 - **Multiple instances** - Point each button at a different Claude Code config dir and read that account's usage independently
 - **Accent color** - Give each button a thin colored stripe across the top so you can tell instances apart at a glance

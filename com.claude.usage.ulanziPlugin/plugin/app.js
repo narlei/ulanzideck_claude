@@ -17,6 +17,7 @@ const ACTION_7D = 'com.narlei.claudeusage.plugin.weekly';
 const ACTION_FABLE = 'com.narlei.claudeusage.plugin.fable';
 const ACTION_CODE = 'com.narlei.claudeusage.plugin.code';
 const ACTION_CHAT = 'com.narlei.claudeusage.plugin.chat';
+const ACTION_COWORK = 'com.narlei.claudeusage.plugin.cowork';
 const POLL_INTERVAL_MS = 5 * 60 * 1000;
 const STALE_THRESHOLD_SEC = 90;
 
@@ -47,6 +48,7 @@ function metricFromContext(context, settings) {
   if (action === ACTION_FABLE) return 'fable';
   if (action === ACTION_CODE) return 'code';
   if (action === ACTION_CHAT) return 'chat';
+  if (action === ACTION_COWORK) return 'cowork';
   return '5h';
 }
 

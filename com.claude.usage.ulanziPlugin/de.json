@@ -21,6 +21,10 @@
     {
       "Name": "Chat wöchentlich",
       "Tooltip": "Anteil deines Wochenlimits, den Claude-Chats verbraucht haben."
+    },
+    {
+      "Name": "Cowork wöchentlich",
+      "Tooltip": "Anteil deines Wochenlimits, den Claude Cowork verbraucht hat."
     }
   ],
   "Localization": {
