@@ -108,8 +108,22 @@ function topLabelWithIcon(label, y, fontSize) {
   return claudeIcon(iconCx, iconCy, iconWidth) + textWithShadow(label, textX, y, fontSize, '700', 'start');
 }
 
-export function renderUsage({ label, util, reset, stale, color }) {
-  const threshold = thresholdColor(util);
+// "Reset in 1h40m" is wider than "Reset in 2h"; shrink long captions so they
+// stay inside the 200px button instead of being clipped at the edges.
+function resetCaption(reset, y, baseSize) {
+  if (!reset) return '';
+  const text = `Reset in ${reset}`;
+  const size = text.length > 12 ? Math.round(baseSize * 0.84) : baseSize;
+  return textWithShadow(text, SIZE / 2, y, size, '600');
+}
+
+// `caption` replaces the "Reset in …" line; `colorUtil` picks the bar color
+// from a different value than the bar length. Product breakdown buttons use
+// both: the bar is that product's share of the weekly limit, the color and
+// caption follow the weekly total, so a small share still turns red when the
+// week as a whole is nearly used up.
+export function renderUsage({ label, util, reset, stale, color, caption, colorUtil }) {
+  const threshold = thresholdColor(colorUtil ?? util);
   const fillRatio = Math.max(util, MIN_BAR_RATIO);
   const barW = Math.round(SIZE * fillRatio);
   const pctText = `${Math.round(util * 100)}%`;
@@ -121,7 +135,7 @@ export function renderUsage({ label, util, reset, stale, color }) {
     `<rect x="0" y="0" width="${barW}" height="${SIZE}" fill="${threshold.fill}"/>`,
     topLabelWithIcon(label, 50, 38),
     textWithShadow(pctText, SIZE / 2, 122, 52),
-    resetText ? textWithShadow(`Reset in ${resetText}`, SIZE / 2, 178, 28, '600') : '',
+    caption ? textWithShadow(caption, SIZE / 2, 178, 26, '600') : resetCaption(resetText, 178, 28),
     staleDot(stale),
     colorStripe(color),
   ].join('');
@@ -135,7 +149,7 @@ export function renderStopped({ label, reset, color }) {
     topLabelWithIcon(label, 50, 38),
     textWithShadow('100%', SIZE / 2, 118, 52),
     textWithShadow('stopped', SIZE / 2, 152, 22, '600'),
-    reset ? textWithShadow(`Reset in ${reset}`, SIZE / 2, 184, 26, '600') : '',
+    resetCaption(reset, 184, 26),
     colorStripe(color),
   ].join('');
   return toDataUrl(svgDoc(body));
@@ -163,6 +177,12 @@ export function renderReauth({ label, color }) {
 
 export function renderKeychainBlocked({ label, color }) {
   return renderNeutral({ icon: '\u{1F511}', line1: label, line2: 'Allow keychain', color });
+}
+
+// The account has no such limit (e.g. Fable on a plan without a Fable weekly
+// limit, or Sonnet/Opus when the plan doesn't split them out).
+export function renderNotAvailable({ label, color }) {
+  return renderNeutral({ icon: '–', line1: label, line2: 'n/a', color });
 }
 
 export function renderLoading({ label, color }) {
