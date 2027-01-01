@@ -21,6 +21,10 @@
     {
       "Name": "Chat hebdo",
       "Tooltip": "Part de votre limite hebdomadaire utilisée par les chats Claude."
+    },
+    {
+      "Name": "Cowork hebdo",
+      "Tooltip": "Part de votre limite hebdomadaire utilisée par Claude Cowork."
     }
   ],
   "Localization": {

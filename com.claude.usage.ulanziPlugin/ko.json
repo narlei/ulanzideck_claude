@@ -21,6 +21,10 @@
     {
       "Name": "채팅 주간",
       "Tooltip": "주간 한도 중 Claude 채팅이 사용한 비율."
+    },
+    {
+      "Name": "Cowork 주간",
+      "Tooltip": "주간 한도 중 Claude Cowork가 사용한 비율."
     }
   ],
   "Localization": {

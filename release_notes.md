@@ -1,6 +1,6 @@
 ## What's new?
 
-- **Claude Code vs chat.** New **Claude Code Weekly** and **Chat Weekly** buttons show how much of your weekly limit each one used, with the weekly total underneath. The same split Claude shows in its usage breakdown; Cowork is available too via the *Limit* setting.
+- **Claude Code vs chat.** New **Claude Code Weekly**, **Chat Weekly** and **Cowork Weekly** buttons show how much of your weekly limit each one used, with the weekly total underneath. The same split Claude shows in its usage breakdown.
 - **Fable weekly limit.** A **Fable Weekly Limit** button shows the "Weekly · Fable" bar from Claude Code's `/usage` on plans that have it (others show `n/a`).
 - **Pick any limit per button.** A *Limit* setting lets any button show 5-hour, weekly (all models), Fable, Sonnet, Opus, or the Claude Code / Chats / Cowork share. Limits your plan doesn't include show `n/a` instead of an error.
 - **No more token spend for refreshes.** Usage now comes from the endpoint behind Claude Code's `/usage` screen, instead of sending a 1-token message to Haiku on every refresh. The old method stays as an automatic fallback.
