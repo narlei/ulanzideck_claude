@@ -65,6 +65,8 @@ function pushIcon(context, dataUrl) {
 }
 
 function applyResult(inst, result) {
+  // Removed or moved while the request was running: its key may show another button now.
+  if (INSTANCES.get(inst.context) !== inst) return;
   inst.lastResult = result;
   renderForInstance(inst);
 }
@@ -171,10 +173,34 @@ function stopPolling(inst) {
   if (inst.timer) { clearInterval(inst.timer); inst.timer = null; }
 }
 
+function removeInstance(inst) {
+  stopPolling(inst);
+  INSTANCES.delete(inst.context);
+}
+
+// The context contains the key position, so a moved button arrives as a new context with
+// the same action id, and the deck sends no clear for the old one. Without this, the old
+// instance keeps drawing its limit on a key that now belongs to another button.
+function takeOverMoved(context) {
+  const { uuid, actionid } = $UD.decodeContext(context) || {};
+  if (!actionid || actionid === 'undefined') return null;
+  for (const inst of INSTANCES.values()) {
+    const other = $UD.decodeContext(inst.context) || {};
+    if (other.actionid === actionid && other.uuid === uuid) {
+      removeInstance(inst);
+      log('moved', inst.context, '→', context);
+      return inst;
+    }
+  }
+  return null;
+}
+
 function ensureInstance(context, settings) {
   let inst = INSTANCES.get(context);
-  const metric = metricFromContext(context, settings);
   if (!inst) {
+    const moved = takeOverMoved(context);
+    if (moved && !hasOurKeys(settings)) settings = moved.settings;
+    const metric = metricFromContext(context, settings);
     inst = {
       context,
       metric,
@@ -186,6 +212,11 @@ function ensureInstance(context, settings) {
       startTimer: null,
       active: true,
     };
+    // Keep showing the last reading after a move, unless it is from another account.
+    if (moved && (moved.settings?.configDir || '') === (inst.settings.configDir || '')) {
+      inst.lastResult = moved.lastResult;
+      inst.lastGood = moved.lastGood;
+    }
     INSTANCES.set(context, inst);
     renderForInstance(inst);
     startPolling(inst);
@@ -273,8 +304,7 @@ $UD.onClear((msg) => {
     const ctx = item.context;
     const inst = INSTANCES.get(ctx);
     if (inst) {
-      stopPolling(inst);
-      INSTANCES.delete(ctx);
+      removeInstance(inst);
       log('clear', ctx);
     }
   }
