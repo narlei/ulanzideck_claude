@@ -1,7 +1,7 @@
 {
   "UUID": "com.narlei.claudeusage.plugin",
   "Name": "Claude Code Usage",
-  "Description": "Monitor one or more Claude Code accounts in real time. Shows the 5-hour rolling limit, the weekly limit (all models) and per-model weekly limits such as Fable, and how much of the week Claude Code and chats each used directly on your Ulanzi Deck button, with color-coded thresholds and reset countdown. Each button can target a different Claude Code config dir (CLAUDE_CONFIG_DIR) and carry a custom accent color stripe. Credentials are read from your existing Claude Code login (macOS Keychain on Mac, ~/.claude/.credentials.json on Windows) — no API key required.",
+  "Description": "Monitor one or more Claude Code accounts in real time. Shows the 5-hour rolling limit, the weekly limit (all models) and per-model weekly limits such as Fable, and how much of the week Claude Code, chats and Cowork each used directly on your Ulanzi Deck button, with color-coded thresholds and reset countdown. Each button can target a different Claude Code config dir (CLAUDE_CONFIG_DIR) and carry a custom accent color stripe. Credentials are read from your existing Claude Code login (macOS Keychain on Mac, ~/.claude/.credentials.json on Windows) — no API key required.",
   "Author": "Narlei Moreira",
   "Version": "1.6.0",
   "Icon": "resources/icon.png",
@@ -85,6 +85,22 @@
       "States": [
         {
           "Image": "resources/action-chat.png"
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Cowork Weekly",
+      "Tooltip": "Share of your weekly limit used by Claude Cowork.",
+      "Icon": "resources/action-cowork.png",
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "UUID": "com.narlei.claudeusage.plugin.cowork",
+      "States": [
+        {
+          "Image": "resources/action-cowork.png"
         }
       ],
       "SupportedInMultiActions": false,

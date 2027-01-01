@@ -21,6 +21,10 @@
     {
       "Name": "チャット 週間",
       "Tooltip": "週間制限のうち Claude のチャットが使用した割合。"
+    },
+    {
+      "Name": "Cowork 週間",
+      "Tooltip": "週間制限のうち Claude Cowork が使用した割合。"
     }
   ],
   "Localization": {

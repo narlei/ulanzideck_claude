@@ -21,6 +21,10 @@
     {
       "Name": "聊天 每周",
       "Tooltip": "Claude 聊天占用的每周限额比例。"
+    },
+    {
+      "Name": "Cowork 每周",
+      "Tooltip": "Claude Cowork 占用的每周限额比例。"
     }
   ],
   "Localization": {

@@ -21,6 +21,10 @@
     {
       "Name": "Chat semanal",
       "Tooltip": "Parte de tu límite semanal usada por los chats de Claude."
+    },
+    {
+      "Name": "Cowork semanal",
+      "Tooltip": "Parte de tu límite semanal usada por Claude Cowork."
     }
   ],
   "Localization": {

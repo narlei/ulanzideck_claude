@@ -21,6 +21,10 @@
     {
       "Name": "Chat Weekly",
       "Tooltip": "Share of your weekly limit used by Claude chats."
+    },
+    {
+      "Name": "Cowork Weekly",
+      "Tooltip": "Share of your weekly limit used by Claude Cowork."
     }
   ],
   "Localization": {
